@@ -1,6 +1,6 @@
-# Gawen Flutter frontend
+# Attendat Flutter frontend
 
-Android app for Gawen authentication and employee organization onboarding.
+Android app for Attenday authentication and employee organization onboarding.
 Flutter screens use the React/CSS prototype in
 `../Gawen Workforce Management App/src` as a visual reference; it is not part
 of the Android runtime. No Figma screenshots or custom font assets are
