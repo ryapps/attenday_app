@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../design_system/tokens/app_dimensions.dart';
+import '../design_system/tokens/app_typography.dart';
 import '../theme/app_theme.dart';
 
 class GawenBadge extends StatelessWidget {
@@ -40,15 +42,20 @@ class GawenBadge extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (leading != null || icon != null) ...[
-          if (leading != null) leading! else Icon(icon, size: 14, color: color),
+          if (leading != null)
+            leading!
+          else
+            Icon(icon, size: AppDimensions.iconSm, color: color),
           const SizedBox(width: GawenSpacing.xs),
         ],
         Text(
           label,
           style: TextStyle(
             color: color,
+            fontFamily: AppTypography.fontFamily,
             fontSize: fontSize,
             fontWeight: fontWeight,
+            height: AppTypography.labelMedium.height,
           ),
         ),
       ],

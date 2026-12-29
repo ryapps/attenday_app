@@ -1,0 +1,45 @@
+abstract final class AppSpacing {
+  static const space0 = 0.0;
+  static const space1 = 4.0;
+  static const space2 = 8.0;
+  static const space3 = 12.0;
+  static const space4 = 16.0;
+  static const space5 = 20.0;
+  static const space6 = 24.0;
+  static const space7 = 28.0;
+  static const space8 = 32.0;
+  static const space9 = 36.0;
+  static const space10 = 40.0;
+  static const space12 = 48.0;
+  static const space14 = 56.0;
+  static const space16 = 64.0;
+  static const space20 = 80.0;
+  static const space24 = 96.0;
+
+  static const screenHorizontal = space5;
+  static const screenTop = space6;
+  static const screenBottom = space6;
+  static const section = space6;
+  static const sectionTitleGap = space3;
+  static const cardStandardPadding = space4;
+  static const cardLargePadding = space5;
+  static const cardCompactPadding = space3;
+  static const cardContentGap = space3;
+  static const cardTitleGap = space1;
+  static const inputHorizontalPadding = space4;
+  static const inputVerticalPadding = space3;
+  static const inputLabelGap = space2;
+  static const inputHelperGap = 6.0;
+  static const buttonPrimaryHorizontalPadding = space5;
+  static const buttonPrimaryVerticalPadding = 14.0;
+  static const buttonSecondaryHorizontalPadding = space4;
+  static const buttonSecondaryVerticalPadding = space3;
+  static const buttonCompactHorizontalPadding = space3;
+  static const buttonCompactVerticalPadding = space2;
+  static const iconButtonPadding = space3;
+  static const formFieldGap = space4;
+  static const listHorizontalPadding = space4;
+  static const listVerticalPadding = space3;
+  static const listItemGap = space3;
+  static const iconTextGap = space2;
+}

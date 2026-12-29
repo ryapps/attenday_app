@@ -29,7 +29,7 @@ void main() {
       final button = tester.widget<FilledButton>(find.byType(FilledButton));
       expect(button.onPressed, isNull);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      expect(tester.getSize(find.byType(FilledButton)).height, 52);
+      expect(tester.getSize(find.byType(FilledButton)).height, 48);
     },
   );
 

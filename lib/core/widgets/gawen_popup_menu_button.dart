@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../design_system/tokens/app_shadows.dart';
 import '../theme/app_theme.dart';
 
 class GawenPopupMenuAction<T> {
@@ -75,7 +76,7 @@ class GawenPopupMenuButton<T> extends StatelessWidget {
       tooltip: tooltip,
       onSelected: onSelected,
       elevation: 8,
-      shadowColor: Colors.black.withValues(alpha: 0.14),
+      shadowColor: AppShadows.level3.first.color,
       surfaceTintColor: Colors.transparent,
       color: GawenColors.surface,
       shape: RoundedRectangleBorder(

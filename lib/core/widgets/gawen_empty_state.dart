@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../design_system/tokens/app_dimensions.dart';
 import '../theme/app_theme.dart';
 import 'gawen_button.dart';
 import 'gawen_card.dart';
@@ -27,7 +28,7 @@ class GawenEmptyState extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 38, color: GawenColors.muted),
+        Icon(icon, size: AppDimensions.iconXl, color: GawenColors.muted),
         const SizedBox(height: GawenSpacing.md),
         GawenSectionTitle(title, textAlign: TextAlign.center),
         if (description != null) ...[

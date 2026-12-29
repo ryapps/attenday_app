@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_theme.dart';
-import 'gawen_badge.dart';
+import '../design_system/components/badges/attenday_status_badge.dart';
 
 enum GawenStatus { pending, active, approved, rejected, inactive }
 
@@ -19,40 +18,20 @@ class GawenStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (defaultLabel, foreground, background) = switch (status) {
+    final (defaultLabel, tone) = switch (status) {
       GawenStatus.pending => (
         'Menunggu persetujuan',
-        const Color(0xFF9A5A08),
-        GawenColors.warningSoft,
+        AttendayStatusTone.warning,
       ),
-      GawenStatus.active => (
-        'Aktif',
-        GawenColors.primaryDark,
-        GawenColors.primarySoft,
-      ),
-      GawenStatus.approved => (
-        'Disetujui',
-        GawenColors.primaryDark,
-        GawenColors.primarySoft,
-      ),
-      GawenStatus.rejected => (
-        'Ditolak',
-        GawenColors.error,
-        GawenColors.errorSoft,
-      ),
-      GawenStatus.inactive => (
-        'Nonaktif',
-        GawenColors.muted,
-        const Color(0xFFF1F2F1),
-      ),
+      GawenStatus.active => ('Aktif', AttendayStatusTone.success),
+      GawenStatus.approved => ('Disetujui', AttendayStatusTone.success),
+      GawenStatus.rejected => ('Ditolak', AttendayStatusTone.error),
+      GawenStatus.inactive => ('Nonaktif', AttendayStatusTone.neutral),
     };
-
-    return GawenBadge(
+    return AttendayStatusBadge(
       label: label ?? defaultLabel,
-      color: foreground,
-      backgroundColor: background,
+      tone: tone,
       icon: icon,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     );
   }
 }

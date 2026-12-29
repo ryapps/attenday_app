@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../router/route_names.dart';
 import '../theme/app_theme.dart';
+import '../design_system/tokens/app_dimensions.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({
@@ -16,7 +17,7 @@ class MainNavigation extends StatefulWidget {
   final String currentPath;
 
   static const _animationDuration = Duration(milliseconds: 280);
-  static const _navigationHeight = 66.0;
+  static const _navigationHeight = AppDimensions.bottomNavigationHeight;
   static const _indicatorWidth = 70.0;
   static const _spotlightHeight = 25.0;
   static final _pendingStartIndex = <bool, int>{};
@@ -221,31 +222,36 @@ class _NavigationItem extends StatelessWidget {
         onTap: onTap,
         child: SizedBox.expand(
           child: Padding(
-            padding: const EdgeInsets.only(top: 24, bottom: 3),
+            padding: const EdgeInsets.only(top: 24),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 AnimatedTheme(
-                  data: Theme.of(
-                    context,
-                  ).copyWith(iconTheme: IconThemeData(color: color, size: 23)),
+                  data: Theme.of(context).copyWith(
+                    iconTheme: IconThemeData(
+                      color: color,
+                      size: AppDimensions.bottomNavigationIconSize,
+                    ),
+                  ),
                   duration: MainNavigation._animationDuration,
                   curve: Curves.easeInOut,
                   child: Icon(
                     icon,
                     key: ValueKey('navigation-icon-$label'),
-                    size: 23,
+                    size: AppDimensions.bottomNavigationIconSize,
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(
+                  height: AppDimensions.bottomNavigationIconLabelGap,
+                ),
                 AnimatedDefaultTextStyle(
                   duration: MainNavigation._animationDuration,
                   curve: Curves.easeInOut,
                   style: TextStyle(
                     color: color,
-                    fontSize: 11,
+                    fontSize: AppDimensions.bottomNavigationLabelSize,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                    height: 1.15,
+                    height: 1.2,
                   ),
                   child: Text(
                     label,

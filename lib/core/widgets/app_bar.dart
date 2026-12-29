@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import '../design_system/tokens/app_dimensions.dart';
 import 'gawen_text.dart';
 
 class GawenAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -13,7 +14,7 @@ class GawenAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.leadingWidth,
     this.isLeadingEnabled = false,
     this.onBack,
-    this.height = 70.0,
+    this.height = AppDimensions.appBarHeight,
   });
 
   final String? title;
@@ -24,7 +25,8 @@ class GawenAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onBack;
   final double? height;
   @override
-  Size get preferredSize => Size.fromHeight(height ?? 70.0);
+  Size get preferredSize =>
+      Size.fromHeight(height ?? AppDimensions.appBarHeight);
 
   @override
   Widget build(BuildContext context) => AppBar(
@@ -35,7 +37,10 @@ class GawenAppBar extends StatelessWidget implements PreferredSizeWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (title != null)
-            GawenSectionTitle(title!, style: const TextStyle(fontSize: 18)),
+            GawenSectionTitle(
+              title!,
+              style: const TextStyle(fontSize: AppDimensions.appBarTitleSize),
+            ),
           if (subtitle != null) ...[
             const SizedBox(height: GawenSpacing.xs),
             GawenCaption(subtitle!),
@@ -45,8 +50,8 @@ class GawenAppBar extends StatelessWidget implements PreferredSizeWidget {
     ),
     leading: isLeadingEnabled
         ? Padding(
-          padding: const EdgeInsets.only(left: 20.0),
-          child: SizedBox(
+            padding: const EdgeInsets.only(left: 20.0),
+            child: SizedBox(
               child: Center(
                 child: IconButton(
                   tooltip: 'Kembali',
@@ -65,7 +70,7 @@ class GawenAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
               ),
             ),
-        )
+          )
         : null,
     leadingWidth: isLeadingEnabled ? leadingWidth : 0,
     centerTitle: false,

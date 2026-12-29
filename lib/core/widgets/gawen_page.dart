@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../design_system/tokens/app_spacing.dart';
 import '../theme/app_theme.dart';
 
 class GawenPage extends StatelessWidget {
@@ -7,9 +8,11 @@ class GawenPage extends StatelessWidget {
     super.key,
     required this.child,
     this.appBar,
-    this.padding = const EdgeInsets.symmetric(
-      horizontal: GawenSpacing.pageHorizontal,
-      vertical: GawenSpacing.pageVertical,
+    this.padding = const EdgeInsets.fromLTRB(
+      GawenSpacing.pageHorizontal,
+      AppSpacing.screenTop,
+      GawenSpacing.pageHorizontal,
+      AppSpacing.screenBottom,
     ),
     this.backgroundColor,
     this.scrollable = true,

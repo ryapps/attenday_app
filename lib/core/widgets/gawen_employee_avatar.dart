@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../design_system/tokens/app_colors.dart';
 import 'gawen_image.dart';
 
 class GawenEmployeeAvatar extends StatelessWidget {
@@ -16,17 +17,9 @@ class GawenEmployeeAvatar extends StatelessWidget {
   final String? imageUrl;
   final double size;
 
-  static const _colors = [
-    (Color(0xFFE1ECD9), Color(0xFF536B47)),
-    (Color(0xFFF3E0CE), Color(0xFF9D6842)),
-    (Color(0xFFECE1F5), Color(0xFF785394)),
-    (Color(0xFFDCEEF3), Color(0xFF467786)),
-    (Color(0xFFF4E4C9), Color(0xFF927039)),
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final color = _colors[_stableColorIndex(employeeId)];
+    final color = AppColors.avatarPalette[_stableColorIndex(employeeId)];
     final initials = name
         .trim()
         .split(RegExp(r'\s+'))
@@ -73,6 +66,6 @@ class GawenEmployeeAvatar extends StatelessWidget {
     for (final codeUnit in employeeId.codeUnits) {
       hash = (hash * 31 + codeUnit) & 0x7FFFFFFF;
     }
-    return hash % _colors.length;
+    return hash % AppColors.avatarPalette.length;
   }
 }

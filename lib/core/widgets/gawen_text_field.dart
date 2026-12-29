@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:frontend/core/theme/app_theme.dart';
 
+import '../design_system/tokens/app_dimensions.dart';
+import '../design_system/tokens/app_spacing.dart';
+import '../design_system/tokens/app_typography.dart';
 import 'gawen_text.dart';
 
 class GawenTextField extends StatefulWidget {
@@ -60,17 +63,18 @@ class _GawenTextFieldState extends State<GawenTextField> {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 17),
+    padding: const EdgeInsets.only(top: AppSpacing.space4),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ?widget.label == null
             ? null
-            :
-        Padding(
-          padding: const EdgeInsets.only(left: 2, bottom: 7),
-          child: GawenLabel(widget.label!),
-        ),
+            : Padding(
+                padding: const EdgeInsets.only(
+                  bottom: AppSpacing.inputLabelGap,
+                ),
+                child: GawenLabel(widget.label!),
+              ),
         TextFormField(
           controller: widget.controller,
           keyboardType: widget.keyboardType,
@@ -84,10 +88,15 @@ class _GawenTextFieldState extends State<GawenTextField> {
           enabled: widget.enabled,
           decoration: InputDecoration(
             hintText: widget.hint,
-            hintStyle: const TextStyle(fontSize: 14, color: GawenColors.muted),
+            hintStyle: AppTypography.bodyMedium.copyWith(
+              color: GawenColors.muted,
+            ),
             prefixIcon: widget.indonesianPhone
                 ? Padding(
-                    padding: const EdgeInsets.only(left: 14, right: 12),
+                    padding: const EdgeInsets.only(
+                      left: AppSpacing.space4,
+                      right: AppSpacing.space3,
+                    ),
                     child: Center(
                       widthFactor: 0,
                       child: Text(
@@ -106,10 +115,13 @@ class _GawenTextFieldState extends State<GawenTextField> {
                     alignment: Alignment.topCenter,
                     child: Padding(
                       padding: const EdgeInsets.only(top: 18),
-                      child: Icon(widget.icon, size: 19),
+                      child: Icon(
+                        widget.icon,
+                        size: AppDimensions.inputIconSize,
+                      ),
                     ),
                   )
-                : Icon(widget.icon, size: 19),
+                : Icon(widget.icon, size: AppDimensions.inputIconSize),
             prefixIconConstraints: widget.indonesianPhone
                 ? const BoxConstraints(minWidth: 58)
                 : null,
@@ -130,7 +142,7 @@ class _GawenTextFieldState extends State<GawenTextField> {
                                 ? Icons.visibility_outlined
                                 : Icons.visibility_off_outlined
                           : widget.suffixIcon,
-                      size: 19,
+                      size: AppDimensions.inputIconSize,
                     ),
                   )
                 : null,

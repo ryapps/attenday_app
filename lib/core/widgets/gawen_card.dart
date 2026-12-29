@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../design_system/tokens/app_colors.dart';
 import '../theme/app_theme.dart';
 
 class GawenCard extends StatelessWidget {
@@ -9,7 +10,7 @@ class GawenCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(GawenSpacing.lg),
     this.margin,
     this.onTap,
-    this.backgroundColor = Colors.white,
+    this.backgroundColor = AppColors.background,
     this.borderRadius = GawenRadius.xl,
     this.elevation = 0,
   });

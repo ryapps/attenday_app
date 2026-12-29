@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../design_system/tokens/app_dimensions.dart';
 import '../theme/app_theme.dart';
 import 'gawen_text.dart';
 
 class GawenLoading extends StatelessWidget {
   const GawenLoading({
     super.key,
-    this.size = 28,
-    this.strokeWidth = 3,
+    this.size = AppDimensions.iconLg,
+    this.strokeWidth = 2.5,
     this.message,
     this.centered = true,
   });

@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../design_system/tokens/app_colors.dart';
+import '../design_system/tokens/app_spacing.dart';
+import '../design_system/tokens/app_typography.dart';
 import 'gawen_text.dart';
 
 class GawenDropdownMenu<T> extends StatelessWidget {
@@ -13,7 +16,7 @@ class GawenDropdownMenu<T> extends StatelessWidget {
     this.leadingIcon,
     this.trailingIcon,
     this.validator,
-    this.topPadding = 17,
+    this.topPadding = AppSpacing.space4,
     super.key,
   });
 
@@ -38,7 +41,7 @@ class GawenDropdownMenu<T> extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 2, bottom: 7),
+            padding: const EdgeInsets.only(bottom: AppSpacing.inputLabelGap),
             child: GawenLabel(label),
           ),
           DropdownMenu<T>(
@@ -50,9 +53,9 @@ class GawenDropdownMenu<T> extends StatelessWidget {
             leadingIcon: leadingIcon,
             trailingIcon: trailingIcon,
             menuStyle: const MenuStyle(
-              backgroundColor: WidgetStatePropertyAll(Colors.white),
+              backgroundColor: WidgetStatePropertyAll(AppColors.background),
             ),
-            inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: Colors.white),
+            inputDecorationTheme: Theme.of(context).inputDecorationTheme,
             enableFilter: false,
             enableSearch: false,
             requestFocusOnTap: false,
@@ -66,12 +69,17 @@ class GawenDropdownMenu<T> extends StatelessWidget {
           ),
           if (field.errorText != null)
             Padding(
-              padding: const EdgeInsets.only(left: 12, top: 5),
+              padding: const EdgeInsets.only(
+                left: AppSpacing.space3,
+                top: AppSpacing.inputHelperGap,
+              ),
               child: Text(
                 field.errorText!,
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.error,
-                  fontSize: 12,
+                  fontFamily: AppTypography.fontFamily,
+                  fontSize: AppTypography.bodySmall.fontSize,
+                  height: AppTypography.bodySmall.height,
                 ),
               ),
             ),

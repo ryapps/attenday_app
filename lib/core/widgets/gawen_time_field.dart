@@ -1,6 +1,9 @@
 import 'package:cupertino_calendar_picker/cupertino_calendar_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../design_system/tokens/app_dimensions.dart';
+import '../design_system/tokens/app_spacing.dart';
+import '../design_system/tokens/app_typography.dart';
 import '../theme/app_theme.dart';
 import 'gawen_text.dart';
 
@@ -36,12 +39,12 @@ class _GawenTimeFieldState extends State<GawenTimeField> {
   Widget build(BuildContext context) => KeyedSubtree(
     key: _fieldKey,
     child: Padding(
-      padding: const EdgeInsets.only(top: 17),
+      padding: const EdgeInsets.only(top: AppSpacing.space4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 2, bottom: 7),
+            padding: const EdgeInsets.only(bottom: AppSpacing.inputLabelGap),
             child: GawenLabel(widget.label),
           ),
           FormField<TimeOfDay>(
@@ -54,17 +57,21 @@ class _GawenTimeFieldState extends State<GawenTimeField> {
                 isFocused: _isPickerOpen,
                 decoration: InputDecoration(
                   hintText: widget.hint,
-                  hintStyle: const TextStyle(
-                    fontSize: 14,
+                  hintStyle: AppTypography.bodyMedium.copyWith(
                     color: GawenColors.muted,
                   ),
                   errorText: state.errorText,
-                  suffixIcon: const Icon(Icons.expand_more_rounded, size: 20),
+                  suffixIcon: const Icon(
+                    Icons.expand_more_rounded,
+                    size: AppDimensions.inputIconSize,
+                  ),
                 ),
                 child: Text(
                   _formattedValue ?? widget.hint,
                   style: _formattedValue == null
-                      ? const TextStyle(fontSize: 14, color: GawenColors.muted)
+                      ? AppTypography.bodyMedium.copyWith(
+                          color: GawenColors.muted,
+                        )
                       : GawenTextStyles.body,
                 ),
               ),

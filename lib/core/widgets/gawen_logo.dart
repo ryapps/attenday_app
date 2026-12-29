@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../design_system/tokens/app_colors.dart';
+import '../design_system/tokens/app_radius.dart';
 import '../theme/app_theme.dart';
 
 class GawenLogo extends StatelessWidget {
@@ -10,7 +12,7 @@ class GawenLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = light ? Colors.white : GawenColors.primaryDark;
+    final color = light ? AppColors.background : GawenColors.primaryDark;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -19,7 +21,7 @@ class GawenLogo extends StatelessWidget {
           height: large ? 38 : 30,
           padding: const EdgeInsets.all(7),
           decoration: BoxDecoration(
-            color: light ? Colors.white : GawenColors.primary,
+            color: light ? AppColors.background : GawenColors.primary,
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(11),
               topRight: Radius.circular(11),
@@ -66,8 +68,8 @@ class _LogoBar extends StatelessWidget {
     width: 4,
     height: height,
     decoration: BoxDecoration(
-      color: light ? GawenColors.primary : Colors.white,
-      borderRadius: BorderRadius.circular(3),
+      color: light ? GawenColors.primary : AppColors.background,
+      borderRadius: BorderRadius.circular(AppRadius.xs),
     ),
   );
 }

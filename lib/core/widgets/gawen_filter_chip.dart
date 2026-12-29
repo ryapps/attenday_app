@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../design_system/tokens/app_colors.dart';
+import '../design_system/tokens/app_radius.dart';
+import '../design_system/tokens/app_typography.dart';
 import '../theme/app_theme.dart';
 
 class GawenFilterChip extends StatelessWidget {
@@ -20,22 +23,22 @@ class GawenFilterChip extends StatelessWidget {
     selected: selected,
     showCheckmark: false,
     selectedColor: GawenColors.primary,
-    backgroundColor: Colors.white,
+    backgroundColor: AppColors.background,
     labelPadding: const EdgeInsets.symmetric(horizontal: GawenSpacing.xs),
     padding: const EdgeInsets.symmetric(
       horizontal: GawenSpacing.sm,
       vertical: GawenSpacing.xs,
     ),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(GawenRadius.pill),
+      borderRadius: BorderRadius.circular(AppRadius.full),
       side: BorderSide(
         color: selected ? GawenColors.primary : GawenColors.border,
       ),
     ),
     labelStyle: TextStyle(
-      color: selected ? Colors.white : GawenColors.text,
-      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-      fontSize: 12,
+      color: selected ? AppColors.background : GawenColors.text,
+      fontWeight: AppTypography.labelMedium.fontWeight,
+      fontSize: AppTypography.labelMedium.fontSize,
     ),
     onSelected: onSelected,
   );

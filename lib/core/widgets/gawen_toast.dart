@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../design_system/tokens/app_colors.dart';
+import '../design_system/tokens/app_dimensions.dart';
+import '../design_system/tokens/app_shadows.dart';
 import '../theme/app_theme.dart';
 
 enum GawenToastType { success, warning, error, info }
@@ -231,13 +234,7 @@ class _ToastCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: background,
           borderRadius: BorderRadius.circular(GawenRadius.xl),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.12),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
-            ),
-          ],
+          boxShadow: AppShadows.level3,
         ),
         child: Row(
           children: [
@@ -245,7 +242,11 @@ class _ToastCard extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
-              child: Icon(icon, size: 21, color: Colors.white),
+              child: Icon(
+                icon,
+                size: AppDimensions.iconStandard,
+                color: AppColors.background,
+              ),
             ),
             const SizedBox(width: GawenSpacing.md),
             Expanded(
@@ -257,7 +258,7 @@ class _ToastCard extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GawenTextStyles.label.copyWith(fontSize: 14),
+                    style: GawenTextStyles.label,
                   ),
                   const SizedBox(height: 3),
                   Text(
