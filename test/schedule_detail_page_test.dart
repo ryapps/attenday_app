@@ -53,7 +53,7 @@ void main() {
 
     expect(find.text('Detail jadwal'), findsOneWidget);
     expect(find.text('Shift Pagi'), findsOneWidget);
-    expect(find.text('Publish'), findsOneWidget);
+    expect(find.text('Terjadwal'), findsOneWidget);
     expect(find.text('18 Mei 2026'), findsOneWidget);
     expect(find.text('07:00'), findsOneWidget);
     expect(find.text('15:00'), findsOneWidget);
@@ -101,9 +101,7 @@ void main() {
 
     expect(find.text('Hapus jadwal?'), findsOneWidget);
     expect(
-      find.text(
-        'Semua 2 jadwal karyawan pada shift Shift Pagi akan dihapus.',
-      ),
+      find.text('Semua 2 jadwal karyawan pada shift Shift Pagi akan dihapus.'),
       findsOneWidget,
     );
     expect(find.text('Batal'), findsOneWidget);

@@ -102,6 +102,7 @@ abstract final class AppComponentThemes {
     required double height,
     required double horizontalPadding,
     required double verticalPadding,
+    double borderRadius = AppRadius.md,
   }) => ButtonStyle(
     foregroundColor: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.disabled)
@@ -126,7 +127,7 @@ abstract final class AppComponentThemes {
     textStyle: const WidgetStatePropertyAll(AppTypography.button),
     shape: WidgetStatePropertyAll(
       RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(borderRadius),
         side: borderColor == null
             ? BorderSide.none
             : BorderSide(color: borderColor, width: AppBorders.standardWidth),

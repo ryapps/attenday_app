@@ -21,6 +21,10 @@ class AttendayButton extends StatelessWidget {
     this.isLoading = false,
     this.enabled = true,
     this.fullWidth = false,
+    this.height,
+    this.borderRadius = AppRadius.md,
+    this.foregroundColor,
+    this.borderColor,
   });
 
   final String label;
@@ -31,6 +35,10 @@ class AttendayButton extends StatelessWidget {
   final bool isLoading;
   final bool enabled;
   final bool fullWidth;
+  final double? height;
+  final double borderRadius;
+  final Color? foregroundColor;
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -57,12 +65,13 @@ class AttendayButton extends StatelessWidget {
     final buttonStyle = AppComponentThemes.buttonStyle(
       foreground: _foregroundColor,
       background: _backgroundColor,
-      borderColor: variant == AttendayButtonVariant.outlined
-          ? AppColors.border
-          : null,
+      borderColor:
+          borderColor ??
+          (variant == AttendayButtonVariant.outlined ? AppColors.border : null),
       height: _height,
       horizontalPadding: _horizontalPadding,
       verticalPadding: _verticalPadding,
+      borderRadius: borderRadius,
     );
 
     final Widget button = switch (variant) {
@@ -88,13 +97,15 @@ class AttendayButton extends StatelessWidget {
     return fullWidth ? SizedBox(width: double.infinity, child: button) : button;
   }
 
-  Color get _foregroundColor => switch (variant) {
-    AttendayButtonVariant.primary => AppColors.background,
-    AttendayButtonVariant.secondary => AppColors.darkPrimary,
-    AttendayButtonVariant.outlined ||
-    AttendayButtonVariant.text => AppColors.primary,
-    AttendayButtonVariant.danger => AppColors.background,
-  };
+  Color get _foregroundColor =>
+      foregroundColor ??
+      switch (variant) {
+        AttendayButtonVariant.primary => AppColors.background,
+        AttendayButtonVariant.secondary => AppColors.darkPrimary,
+        AttendayButtonVariant.outlined ||
+        AttendayButtonVariant.text => AppColors.primary,
+        AttendayButtonVariant.danger => AppColors.background,
+      };
 
   Color get _backgroundColor => switch (variant) {
     AttendayButtonVariant.primary => AppColors.primary,
@@ -104,11 +115,13 @@ class AttendayButton extends StatelessWidget {
     AttendayButtonVariant.danger => AppColors.error,
   };
 
-  double get _height => switch (size) {
-    AttendayButtonSize.standard => AppDimensions.buttonStandardHeight,
-    AttendayButtonSize.large => AppDimensions.buttonLargeHeight,
-    AttendayButtonSize.compact => AppDimensions.buttonCompactHeight,
-  };
+  double get _height =>
+      height ??
+      switch (size) {
+        AttendayButtonSize.standard => AppDimensions.buttonStandardHeight,
+        AttendayButtonSize.large => AppDimensions.buttonLargeHeight,
+        AttendayButtonSize.compact => AppDimensions.buttonCompactHeight,
+      };
 
   double get _horizontalPadding => size == AttendayButtonSize.compact
       ? AppSpacing.buttonCompactHorizontalPadding

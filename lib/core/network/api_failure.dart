@@ -106,7 +106,12 @@ Future<T> executeApiRequest<T>(Future<T> Function() request) async {
   try {
     return await request();
   } on DioException catch (error) {
-    throw ApiFailure(dioErrorMessage(error));
+    final body = error.response?.data;
+    final code = body is Map<String, dynamic> ? body['code'] : null;
+    throw ApiFailure(
+      dioErrorMessage(error),
+      code: code is String ? code : null,
+    );
   } on FormatException {
     throw const ApiFailure(_unknownErrorMessage);
   } on PlatformException {

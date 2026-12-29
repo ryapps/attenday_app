@@ -57,17 +57,17 @@ final _ownerMembership = MembershipEntity(
 );
 
 void main() {
-  testWidgets('welcome page shows the authentication entry actions', (
+  testWidgets('get started page shows the two authentication actions', (
     tester,
   ) async {
     await tester.pumpWidget(
       MaterialApp(theme: AppTheme.light, home: const WelcomePage()),
     );
 
-    expect(find.text('Selamat datang di Gawen'), findsOneWidget);
-    expect(find.text('Masuk'), findsOneWidget);
-    expect(find.text('Daftar Pemilik Usaha'), findsOneWidget);
-    expect(find.text('Gabung sebagai Karyawan'), findsOneWidget);
+    expect(find.text('Manage your team,\nsimplify your work.'), findsOneWidget);
+    expect(find.text('Ayo Mulai!'), findsOneWidget);
+    expect(find.text('Login'), findsOneWidget);
+    expect(find.text('Gabung sebagai Karyawan'), findsNothing);
   });
 
   testWidgets('onboarding starts with the first slide', (tester) async {

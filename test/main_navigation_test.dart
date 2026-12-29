@@ -45,14 +45,14 @@ void main() {
     final iconRect = tester.getRect(
       find.byKey(const ValueKey('navigation-icon-Jadwal')),
     );
-    expect(indicatorRect.width, 50);
+    expect(indicatorRect.width, 70);
     expect(indicatorRect.height, 3);
     expect(spotlightRect.width, indicatorRect.width);
-    expect(spotlightRect.height, 21);
+    expect(spotlightRect.height, 25);
     expect(indicatorRect.center.dx, closeTo(iconRect.center.dx, 0.1));
     expect(spotlightRect.center.dx, closeTo(iconRect.center.dx, 0.1));
     expect(spotlightRect.top, indicatorRect.bottom);
-    expect(spotlightRect.bottom, closeTo(iconRect.top, 0.1));
+    expect(spotlightRect.bottom, closeTo(iconRect.top + 4, 0.1));
 
     final spotlight = tester.widget<DecoratedBox>(
       find.byKey(const ValueKey('navigation-spotlight')),

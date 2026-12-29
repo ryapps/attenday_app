@@ -11,8 +11,8 @@ void main() {
     'workDate': '2026-11-16',
     'startTime': '20:00',
     'endTime': '04:00',
-    'startsAt': '2026-11-16T20:00:00.000Z',
-    'endsAt': '2026-11-17T04:00:00.000Z',
+    'startsAt': '2026-11-16T13:00:00.000Z',
+    'endsAt': '2026-11-16T21:00:00.000Z',
     'status': 'DRAFT',
     'notes': 'Tutup kasir setelah shift.',
     'capacitySummary': {

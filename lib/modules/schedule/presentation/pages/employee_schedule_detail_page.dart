@@ -106,7 +106,7 @@ class _EmployeeScheduleDetailPageState
           GawenSpacing.md,
         ),
         child: GawenPrimaryButton(
-          label: 'Pasang Pengingat Jadwal',
+          label: 'Pengingat',
           icon: CupertinoIcons.bell,
           onPressed: () => GawenToast.info(
             context,

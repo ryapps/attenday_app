@@ -8,6 +8,7 @@ abstract final class AppColors {
   static const surface = Color(0xFFF5F8FF);
   static const border = Color(0xFFE2EAF5);
   static const textPrimary = Color(0xFF172B4D);
+  static const black = Color(0xFF000000);
   static const textSecondary = Color(0xFF64748B);
   static const success = Color(0xFF16A34A);
   static const warning = Color(0xFFF59E0B);

@@ -46,6 +46,9 @@ class ScheduleModel extends ScheduleEntity {
         (shift != null && shift is! Map<String, dynamic>)) {
       throw const FormatException('Data jadwal tidak valid.');
     }
+    if (!_isShiftTime(startTime) || !_isShiftTime(endTime)) {
+      throw const FormatException('Waktu shift tidak valid.');
+    }
 
     final shiftJson = shift as Map<String, dynamic>?;
 
@@ -116,6 +119,9 @@ class ScheduleModel extends ScheduleEntity {
     if (updatedAt != null) 'updatedAt': updatedAt!.toIso8601String(),
   };
 }
+
+bool _isShiftTime(String value) =>
+    RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(value);
 
 class ScheduleCapacitySummaryModel extends ScheduleCapacitySummary {
   const ScheduleCapacitySummaryModel({

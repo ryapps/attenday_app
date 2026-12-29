@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 
 class ApiLoggingInterceptor extends Interceptor {
   static final _sensitiveKey = RegExp(
-    r'password|passphrase|token|authorization|cookie|secret|api.?key|access.?key|credential|business.?code|hash',
+    r'password|passphrase|token|authorization|cookie|secret|api.?key|access.?key|credential|business.?code|hash|latitude|longitude|accuracy|evidence|check.?in.?photo|check.?out.?photo',
     caseSensitive: false,
   );
   static final _opaqueToken = RegExp(r'\b[A-Za-z0-9_-]{43,64}\b');

@@ -60,7 +60,26 @@ class ScheduleEntity {
 
   int get durationMinutes => endsAt.difference(startsAt).inMinutes;
 
-  bool get crossesMidnight => endsAt.day != startsAt.day;
+  bool get crossesMidnight =>
+      _minutesOfDay(endTime) <= _minutesOfDay(startTime);
+}
+
+int _minutesOfDay(String value) {
+  final parts = value.split(':');
+  if (parts.length != 2) {
+    throw const FormatException('Waktu shift tidak valid.');
+  }
+  final hours = int.tryParse(parts[0]);
+  final minutes = int.tryParse(parts[1]);
+  if (hours == null ||
+      minutes == null ||
+      hours < 0 ||
+      hours > 23 ||
+      minutes < 0 ||
+      minutes > 59) {
+    throw const FormatException('Waktu shift tidak valid.');
+  }
+  return hours * 60 + minutes;
 }
 
 class SchedulePagination {

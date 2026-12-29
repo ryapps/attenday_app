@@ -19,7 +19,7 @@ import '../../modules/auth/presentation/pages/login_mode.dart';
 import '../../modules/auth/presentation/pages/onboarding/onboarding_page.dart';
 import '../../modules/auth/presentation/pages/registration_page.dart';
 import '../../modules/auth/presentation/pages/onboarding/splash_page.dart';
-import '../../modules/auth/presentation/pages/welcome_page.dart';
+import '../../modules/auth/presentation/pages/get_started_page.dart';
 import '../../modules/employee/presentation/pages/employees_page.dart';
 import '../../modules/invitation/presentation/pages/invite_employee_page.dart';
 import '../../modules/employee/presentation/pages/employee_detail_page.dart';
@@ -31,7 +31,9 @@ import '../../modules/schedule/presentation/pages/manage_schedule_page.dart';
 import '../../modules/schedule/presentation/pages/schedule_detail_page.dart';
 import '../../modules/schedule/presentation/pages/employee_my_schedule_page.dart';
 import '../../modules/schedule/presentation/pages/employee_schedule_detail_page.dart';
-import '../../modules/schedule/presentation/pages/attendance_placeholder_page.dart';
+import '../../modules/attendance/presentation/pages/attendance_page.dart';
+import '../../modules/attendance/presentation/pages/attendance_history_page.dart';
+import '../../modules/attendance/presentation/pages/attendance_detail_page.dart';
 import '../../modules/schedule/domain/entities/schedule_entity.dart';
 import '../../modules/shift/presentation/pages/shift_form_page.dart';
 import '../../modules/shift/presentation/pages/shifts_page.dart';
@@ -154,7 +156,10 @@ String? resolveAuthRedirect({
   }
 
   final isEmployeeScheduleDetailPath = _isEmployeeScheduleDetailPath(location);
-  if ((employeeOnlyPaths.contains(location) || isEmployeeScheduleDetailPath) &&
+  if ((employeeOnlyPaths.contains(location) ||
+          isEmployeeScheduleDetailPath ||
+          location == AppRoutes.attendanceHistory ||
+          _isAttendanceDetailPath(location)) &&
       auth.isOwner) {
     return AppRoutes.schedule;
   }
@@ -216,6 +221,14 @@ bool _isEmployeeScheduleDetailPath(String location) {
       segments.last.isNotEmpty;
 }
 
+bool _isAttendanceDetailPath(String location) {
+  final segments = Uri.parse(location).pathSegments;
+  return segments.length == 2 &&
+      segments.first == 'attendance' &&
+      segments.last.isNotEmpty &&
+      segments.last != 'history';
+}
+
 bool _isEmployeeManagementPath(String location) {
   final segments = Uri.parse(location).pathSegments;
   return segments.length >= 2 &&
@@ -263,7 +276,7 @@ GoRouter createAppRouter(
     GoRoute(
       path: AppRoutes.welcome,
       name: 'welcome',
-      builder: (context, state) => const WelcomePage(),
+      builder: (context, state) => const GetStartedPage(),
     ),
     GoRoute(
       path: AppRoutes.login,
@@ -387,7 +400,19 @@ GoRouter createAppRouter(
     GoRoute(
       path: AppRoutes.attendance,
       name: 'attendance',
-      builder: (context, state) => const AttendancePlaceholderPage(),
+      builder: (context, state) => const AttendancePage(),
+    ),
+    GoRoute(
+      path: AppRoutes.attendanceHistory,
+      name: 'attendance-history',
+      builder: (context, state) => const AttendanceHistoryPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.attendanceDetail,
+      name: 'attendance-detail',
+      builder: (context, state) => AttendanceDetailPage(
+        attendanceId: state.pathParameters['attendanceId']!,
+      ),
     ),
     GoRoute(
       path: AppRoutes.myScheduleDetail,

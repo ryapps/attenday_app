@@ -18,9 +18,13 @@ class ScheduleCoworkersSection extends StatelessWidget {
     children: [
       Row(
         children: [
-          const GawenSectionTitle(
-            'Rekan Kerja dalam Shift',
-            style: TextStyle(fontSize: 18),
+          const Expanded(
+            child: GawenSectionTitle(
+              'Rekan Kerja dalam Shift Ini',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 18),
+            ),
           ),
           const SizedBox(width: GawenSpacing.sm),
           if (coworkers.isNotEmpty)
@@ -31,6 +35,12 @@ class ScheduleCoworkersSection extends StatelessWidget {
             ),
         ],
       ),
+      if (coworkers.isNotEmpty) ...[
+        const SizedBox(height: GawenSpacing.xs),
+        const GawenCaption(
+          'Karyawan lain yang dijadwalkan pada shift yang sama.',
+        ),
+      ],
       const SizedBox(height: GawenSpacing.sm),
       GawenCard(
         padding: const EdgeInsets.all(GawenSpacing.md),

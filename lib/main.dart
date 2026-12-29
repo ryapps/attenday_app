@@ -22,6 +22,13 @@ import 'modules/shift/presentation/bloc/shift_bloc.dart';
 import 'modules/schedule/data/schedule_repository.dart';
 import 'modules/schedule/presentation/bloc/schedule_bloc.dart';
 import 'modules/schedule/presentation/bloc/my_schedule_bloc.dart';
+import 'modules/attendance/data/attendance_repository.dart';
+import 'modules/attendance/data/attendance_capture_service.dart';
+import 'modules/attendance/presentation/bloc/attendance_status_bloc.dart';
+import 'modules/attendance/presentation/bloc/attendance_action_bloc.dart';
+import 'modules/attendance/presentation/bloc/attendance_history_bloc.dart';
+import 'modules/attendance/presentation/bloc/attendance_detail_bloc.dart';
+import 'modules/attendance/presentation/bloc/attendance_statistics_bloc.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,6 +50,33 @@ Future<void> main() async {
         BlocProvider(
           create: (context) =>
               MyScheduleBloc(context.read<ScheduleRepository>()),
+        ),
+        RepositoryProvider(create: (_) => RestAttendanceRepository()),
+        RepositoryProvider(create: (_) => PlatformAttendanceCaptureService()),
+        BlocProvider(
+          create: (context) => AttendanceStatusBloc(
+            context.read<RestAttendanceRepository>(),
+            scheduleRepository: context.read<ScheduleRepository>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) => AttendanceActionBloc(
+            context.read<RestAttendanceRepository>(),
+            context.read<PlatformAttendanceCaptureService>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) =>
+              AttendanceHistoryBloc(context.read<RestAttendanceRepository>()),
+        ),
+        BlocProvider(
+          create: (context) => AttendanceStatisticsBloc(
+            context.read<RestAttendanceRepository>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) =>
+              AttendanceDetailBloc(context.read<RestAttendanceRepository>()),
         ),
       ],
       child: const GawenApp(),
