@@ -4,7 +4,6 @@ abstract final class AppRoutes {
   static const welcome = '/welcome';
   static const login = '/login';
   static const ownerRegistration = '/register/owner';
-  static const employeeRegistration = '/register/employee';
   static const home = '/home';
   static const join = '/join';
   static const requests = '/requests';
@@ -66,13 +65,66 @@ abstract final class AppRoutes {
       '${scheduleDetailPath(assignmentId)}/edit';
 }
 
-String? safeAuthReturnPath(String? path) => switch (path) {
-  AppRoutes.home ||
-  AppRoutes.join ||
-  AppRoutes.requests ||
-  AppRoutes.pending => path,
-  _ => null,
-};
+String? safeAuthReturnPath(String? path) {
+  if (path == null) return null;
+  final uri = Uri.tryParse(path);
+  if (uri == null ||
+      uri.hasScheme ||
+      uri.hasAuthority ||
+      uri.hasQuery ||
+      uri.hasFragment ||
+      !uri.path.startsWith('/') ||
+      uri.path.startsWith('//')) {
+    return null;
+  }
+
+  const allowedRoutes = [
+    AppRoutes.home,
+    AppRoutes.join,
+    AppRoutes.requests,
+    AppRoutes.pending,
+    AppRoutes.employees,
+    AppRoutes.employeeDetail,
+    AppRoutes.employeeEdit,
+    AppRoutes.inviteEmployee,
+    AppRoutes.ownerJoinRequests,
+    AppRoutes.ownerJoinRequestDetail,
+    AppRoutes.organizationSetup,
+    AppRoutes.editOrganization,
+    AppRoutes.schedule,
+    AppRoutes.scheduleCreate,
+    AppRoutes.scheduleManage,
+    AppRoutes.scheduleDetail,
+    AppRoutes.scheduleEdit,
+    AppRoutes.shifts,
+    AppRoutes.shiftCreate,
+    AppRoutes.shiftEdit,
+    AppRoutes.attendance,
+    AppRoutes.attendanceHistory,
+    AppRoutes.attendanceDetail,
+    AppRoutes.myScheduleDetail,
+    AppRoutes.more,
+    AppRoutes.editProfile,
+    AppRoutes.team,
+    AppRoutes.permission,
+  ];
+  final segments = uri.pathSegments;
+  final isKnownRoute = allowedRoutes.any((route) {
+    final routeSegments = Uri.parse(route).pathSegments;
+    if (routeSegments.length != segments.length) return false;
+    for (var index = 0; index < segments.length; index++) {
+      final expected = routeSegments[index];
+      if (expected.startsWith(':')) {
+        if (segments[index].isEmpty) return false;
+      } else if (segments[index] != expected) {
+        return false;
+      }
+    }
+    return true;
+  });
+
+  return isKnownRoute ? uri.path : null;
+}
 
 class InvitationLoginIntent {
   const InvitationLoginIntent(this.token);

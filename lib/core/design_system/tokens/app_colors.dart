@@ -5,7 +5,7 @@ abstract final class AppColors {
   static const accent = Color(0xFF00A6F5);
   static const darkPrimary = Color(0xFF002572);
   static const background = Color(0xFFFFFFFF);
-  static const surface = Color(0xFFF5F8FF);
+  static const surface = Color(0xFFEFF6FF);
   static const border = Color(0xFFE2EAF5);
   static const textPrimary = Color(0xFF172B4D);
   static const black = Color(0xFF000000);
@@ -25,6 +25,12 @@ abstract final class AppColors {
   static const successInk = Color(0xFF166534);
   static const errorInk = Color(0xFF991B1B);
   static const infoInk = Color(0xFF075985);
+
+  static const textFieldBackground = Color(0xFFEFF6FF);
+  static const textFieldDisabledBackground = Color(0xFFEAEAEA);
+  static const textFieldText = Color(0xFF172F56);
+  static const textFieldPlaceholder = Color(0xFFA3A3A3);
+  static const textFieldHelper = Color(0xFF71839A);
 
   static const avatarPalette = <(Color, Color)>[
     (Color(0xFFE1ECD9), Color(0xFF536B47)),

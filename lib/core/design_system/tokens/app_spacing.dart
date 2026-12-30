@@ -30,6 +30,10 @@ abstract final class AppSpacing {
   static const inputVerticalPadding = space3;
   static const inputLabelGap = space2;
   static const inputHelperGap = 6.0;
+  static const textFieldHorizontalPadding = space5;
+  static const textFieldTopPadding = space2;
+  static const textFieldLabelGap = space1;
+  static const textFieldMessageGap = space2;
   static const buttonPrimaryHorizontalPadding = space5;
   static const buttonPrimaryVerticalPadding = 14.0;
   static const buttonSecondaryHorizontalPadding = space4;

@@ -14,6 +14,7 @@ export 'gawen_loading.dart';
 export 'gawen_status_badge.dart';
 export 'gawen_text.dart';
 export 'gawen_text_field.dart';
+export '../design_system/components/forms/attenday_text_field.dart';
 export 'app_bar.dart';
 export 'request_error.dart';
 export 'screen_intro.dart';

@@ -122,6 +122,27 @@ abstract final class AppTypography {
     fontWeight: FontWeight.w400,
     height: 16 / 11,
   );
+  static const textFieldLabel = TextStyle(
+    fontFamily: fontFamily,
+    color: AppColors.textFieldText,
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    height: 14 / 11,
+  );
+  static const textFieldInput = TextStyle(
+    fontFamily: fontFamily,
+    color: AppColors.textFieldText,
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 20 / 14,
+  );
+  static const textFieldHelper = TextStyle(
+    fontFamily: fontFamily,
+    color: AppColors.textFieldHelper,
+    fontSize: 11,
+    fontWeight: FontWeight.w400,
+    height: 14 / 11,
+  );
 
   static const textTheme = TextTheme(
     displayLarge: displayLarge,

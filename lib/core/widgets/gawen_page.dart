@@ -40,6 +40,7 @@ class GawenPage extends StatelessWidget {
       backgroundColor: backgroundColor,
       body: content,
       bottomNavigationBar: bottomNavigationBar,
+      resizeToAvoidBottomInset: true,
     );
   }
 }

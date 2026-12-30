@@ -102,6 +102,30 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Get Started actions remain above Android system insets', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 917);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetViewPadding);
+
+    for (final bottomInset in [24.0, 48.0]) {
+      tester.view.viewPadding = FakeViewPadding(bottom: bottomInset);
+      await tester.pumpWidget(
+        MaterialApp(theme: AppTheme.light, home: const GetStartedPage()),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getRect(find.byKey(const ValueKey('get-started-login'))).bottom,
+        lessThanOrEqualTo(917 - bottomInset),
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('Get Started buttons open existing routes', (tester) async {
     final router = GoRouter(
       initialLocation: AppRoutes.welcome,
@@ -174,12 +198,38 @@ void main() {
     expect(find.text('Login'), findsOneWidget);
   });
 
+  testWidgets('Splash content respects Android system insets', (tester) async {
+    tester.view.physicalSize = const Size(412, 917);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetViewPadding);
+
+    final authBloc = _IdleAuthBloc();
+    addTearDown(authBloc.close);
+    for (final bottomInset in [24.0, 48.0]) {
+      tester.view.viewPadding = FakeViewPadding(bottom: bottomInset);
+      await tester.pumpWidget(
+        BlocProvider<AuthBloc>.value(
+          value: authBloc,
+          child: const MaterialApp(home: SplashPage()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getRect(find.byType(Image).first).bottom,
+        lessThanOrEqualTo(917 - bottomInset),
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   test(
     'navigation targets reuse the existing login and owner registration routes',
     () {
       expect(AppRoutes.login, '/login');
       expect(AppRoutes.ownerRegistration, '/register/owner');
-      expect(AppRoutes.employeeRegistration, '/register/employee');
       expect(AppColors.primary, const Color(0xFF006BFA));
     },
   );

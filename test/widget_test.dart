@@ -80,7 +80,7 @@ void main() {
     expect(find.text('Lewati'), findsOneWidget);
   });
 
-  testWidgets('login offers owner and employee modes', (tester) async {
+  testWidgets('login shows the Attenday login design', (tester) async {
     await tester.pumpWidget(
       BlocProvider(
         create: (_) => AuthBloc(AuthRepository(client: Dio())),
@@ -88,16 +88,14 @@ void main() {
       ),
     );
 
-    expect(find.text('Masuk sebagai Karyawan'), findsOneWidget);
+    expect(find.text('Good to see you again.'), findsOneWidget);
     expect(
-      find.text(
-        'Jika akun belum terhubung ke perusahaan, kamu akan diarahkan untuk memasukkan kode bisnis.',
-      ),
+      find.text('Masuk ke akunmu untuk melanjutkan aktivitas di\nAttenday.'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Pemilik'));
-    await tester.pump();
-    expect(find.text('Masuk sebagai Pemilik'), findsOneWidget);
+    expect(find.text('Masukkan alamat email'), findsOneWidget);
+    expect(find.text('Lupa password?'), findsOneWidget);
+    expect(find.text('Daftar sebagai owner'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -283,7 +281,54 @@ void main() {
   test('auth routing sends each access state to a safe destination', () {
     expect(safeAuthReturnPath('https://example.com'), isNull);
     expect(safeAuthReturnPath('${AppRoutes.home}?external=true'), isNull);
+    expect(
+      safeAuthReturnPath(AppRoutes.employeeEditPath('employee-1')),
+      AppRoutes.employeeEditPath('employee-1'),
+    );
+    expect(
+      safeAuthReturnPath(AppRoutes.scheduleDetailPath('assignment-1')),
+      AppRoutes.scheduleDetailPath('assignment-1'),
+    );
     expect(safeAuthReturnPath(AppRoutes.join), AppRoutes.join);
+    expect(
+      resolveAuthRedirect(
+        location: AppRoutes.ownerRegistration,
+        auth: const AuthState(status: AuthStatus.unauthenticated),
+      ),
+      isNull,
+    );
+    expect(
+      resolveAuthRedirect(
+        location: '/register/employee',
+        auth: const AuthState(status: AuthStatus.unauthenticated),
+      ),
+      '/login?from=%2Fregister%2Femployee',
+    );
+    expect(
+      resolveAuthRedirect(
+        location: AppRoutes.ownerRegistration,
+        auth: const AuthState(
+          status: AuthStatus.authenticated,
+          user: _employeeUser,
+          memberships: [_employeeMembership],
+          membershipAccess: MembershipAccess.active,
+        ),
+      ),
+      AppRoutes.home,
+    );
+    expect(
+      resolveAuthRedirect(
+        location: AppRoutes.login,
+        auth: AuthState(
+          status: AuthStatus.authenticated,
+          user: _ownerUser,
+          memberships: [_ownerMembership],
+          membershipAccess: MembershipAccess.active,
+        ),
+        returnTo: AppRoutes.employeeDetailPath('employee-1'),
+      ),
+      AppRoutes.employeeDetailPath('employee-1'),
+    );
     expect(
       resolveAuthRedirect(
         location: AppRoutes.home,

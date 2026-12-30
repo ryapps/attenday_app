@@ -54,34 +54,37 @@ class _SplashPageState extends State<SplashPage> {
         listener: (context, state) => _continue(state),
         child: Scaffold(
           backgroundColor: Colors.white,
-          body: Center(
-            child: BlocBuilder<AuthBloc, AuthState>(
-              builder: (context, state) {
-                if (state.status == AuthStatus.failure) {
-                  return Padding(
-                    padding: const EdgeInsets.all(28),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        logo,
-                        const SizedBox(height: 22),
-                        Text(
-                          state.message ?? 'Tidak dapat memeriksa status sesi.',
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 20),
-                        FilledButton(
-                          onPressed: () => context.read<AuthBloc>().add(
-                            const SessionRestoreRequested(),
+          body: SafeArea(
+            child: Center(
+              child: BlocBuilder<AuthBloc, AuthState>(
+                builder: (context, state) {
+                  if (state.status == AuthStatus.failure) {
+                    return Padding(
+                      padding: const EdgeInsets.all(28),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          logo,
+                          const SizedBox(height: 22),
+                          Text(
+                            state.message ??
+                                'Tidak dapat memeriksa status sesi.',
+                            textAlign: TextAlign.center,
                           ),
-                          child: const Text('Coba lagi'),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-                return logo;
-              },
+                          const SizedBox(height: 20),
+                          FilledButton(
+                            onPressed: () => context.read<AuthBloc>().add(
+                              const SessionRestoreRequested(),
+                            ),
+                            child: const Text('Coba lagi'),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  return logo;
+                },
+              ),
             ),
           ),
         ),

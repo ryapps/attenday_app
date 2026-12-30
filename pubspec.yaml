@@ -77,6 +77,8 @@ flutter:
     - assets/images/attenday_logo_white_cropped.png
     - assets/images/get_started_employee.png
     - assets/images/get_started_mask.svg
+    - assets/images/logo_attenday.png
+    - assets/images/owner_image.png
     - assets/fonts/OFL.txt
     - app_config.json
 

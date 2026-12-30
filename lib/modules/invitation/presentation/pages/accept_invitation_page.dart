@@ -188,18 +188,6 @@ class _AcceptInvitationPageState extends State<AcceptInvitationPage> {
                     child: const Text('Masuk ke akun'),
                   ),
                 ),
-              if (!authenticated)
-                Center(
-                  child: TextButton(
-                    onPressed: () => context.push(
-                      AppRoutes.employeeRegistration,
-                      extra: InvitationLoginIntent(
-                        _tokenController.text.trim(),
-                      ),
-                    ),
-                    child: const Text('Buat akun karyawan'),
-                  ),
-                ),
             ],
           ),
         ),

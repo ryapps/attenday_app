@@ -8,6 +8,10 @@ abstract final class AppDimensions {
   static const inputStandardHeight = 48.0;
   static const inputLargeHeight = 56.0;
   static const inputIconSize = 20.0;
+  static const attendayTextFieldHeight = 56.0;
+  static const attendayTextFieldInputHeight = 22.0;
+  static const attendayTextFieldIndicatorHeight = 2.0;
+  static const attendayTextFieldSuccessIndicatorSize = 8.0;
 
   static const iconXs = 12.0;
   static const iconSm = 16.0;

@@ -4,6 +4,7 @@ export 'components/cards/attenday_surfaces.dart';
 export 'components/data/attenday_data_components.dart';
 export 'components/feedback/attenday_feedback.dart';
 export 'components/forms/attenday_form_fields.dart';
+export 'components/forms/attenday_text_field.dart';
 export 'components/navigation/attenday_navigation.dart';
 export 'theme/app_component_themes.dart';
 export 'theme/app_theme.dart';

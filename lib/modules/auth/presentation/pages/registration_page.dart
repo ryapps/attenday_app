@@ -1,24 +1,29 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:frontend/core/theme/app_theme.dart';
+import 'package:frontend/core/design_system/components/buttons/attenday_button.dart';
+import 'package:frontend/core/design_system/components/forms/attenday_text_field.dart';
+import 'package:frontend/core/design_system/tokens/app_colors.dart';
+import 'package:frontend/core/design_system/tokens/app_radius.dart';
+import 'package:frontend/core/design_system/tokens/app_spacing.dart';
+import 'package:frontend/core/design_system/tokens/app_typography.dart';
 import 'package:frontend/modules/auth/presentation/validators/auth_form_validators.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/route_names.dart';
-import '../../../../core/widgets/gawen_widgets.dart';
-import '../bloc/auth_bloc.dart';
-import '../validators/password_validator.dart';
-import 'login_mode.dart';
+
+typedef RegistrationSubmitCallback =
+    void Function(String name, String email, String password);
 
 class RegistrationPage extends StatefulWidget {
   const RegistrationPage({
     super.key,
-    required this.isOwner,
-    this.invitationToken,
+    this.onSubmit,
+    this.onTermsOfServiceTap,
+    this.onPrivacyPolicyTap,
   });
 
-  final bool isOwner;
-  final String? invitationToken;
+  final RegistrationSubmitCallback? onSubmit;
+  final VoidCallback? onTermsOfServiceTap;
+  final VoidCallback? onPrivacyPolicyTap;
 
   @override
   State<RegistrationPage> createState() => _RegistrationPageState();
@@ -27,221 +32,444 @@ class RegistrationPage extends StatefulWidget {
 class _RegistrationPageState extends State<RegistrationPage> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  final _organizationController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmationController = TextEditingController();
+  bool _termsAccepted = false;
+  bool _showTermsError = false;
 
   @override
   void dispose() {
     _nameController.dispose();
-    _organizationController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmationController.dispose();
     super.dispose();
   }
 
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return;
-    FocusScope.of(context).unfocus();
-    if (widget.isOwner) {
-      context.read<AuthBloc>().add(
-        OwnerRegistrationSubmitted(
-          name: _nameController.text,
-          organizationName: _organizationController.text,
-          email: _emailController.text,
-          password: _passwordController.text,
-        ),
-      );
-    } else {
-      context.read<AuthBloc>().add(
-        EmployeeRegistrationSubmitted(
-          name: _nameController.text,
-          email: _emailController.text,
-          password: _passwordController.text,
-        ),
-      );
+  void _submitOwner() {
+    final isValid = _formKey.currentState!.validate();
+    if (!isValid || !_termsAccepted) {
+      setState(() => _showTermsError = !_termsAccepted);
+      return;
     }
+
+    FocusScope.of(context).unfocus();
+    widget.onSubmit?.call(
+      _nameController.text.trim(),
+      _emailController.text.trim(),
+      _passwordController.text,
+    );
   }
 
-  @override
-  Widget build(BuildContext context) => BlocConsumer<AuthBloc, AuthState>(
-    listenWhen: (previous, current) =>
-        previous.status != current.status &&
-        (current.status == AuthStatus.registered ||
-            current.status == AuthStatus.failure),
-    listener: (context, state) {
-      if (state.status == AuthStatus.failure) {
-        GawenToast.error(
-          context,
-          message: state.message ?? 'Registrasi gagal. Silakan coba lagi.',
-        );
-        return;
-      }
-      GawenToast.success(
-        context,
-        message: state.message ?? 'Registrasi berhasil diproses.',
-      );
-      context.go(
-        AppRoutes.login,
-        extra: widget.invitationToken != null
-            ? InvitationLoginIntent(widget.invitationToken!)
-            : widget.isOwner
-            ? LoginMode.owner
-            : LoginMode.employee,
-      );
-    },
-    builder: (context, state) {
-      final loading = state.status == AuthStatus.loading;
-      final owner = widget.isOwner;
-      return GawenPage(
-        appBar:  GawenAppBar(
-              isLeadingEnabled: true,
-              leadingWidth: 60.0,
-              onBack: () => widget.invitationToken == null
-                  ? context.go(AppRoutes.welcome)
-                  : context.go(
-                      AppRoutes.invitation,
-                      extra: widget.invitationToken,
-                    ),
-            ),
-        scrollable: false,
-        safeArea: true,
-        padding: const EdgeInsets.symmetric(
-          horizontal: GawenSpacing.pageHorizontal,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-           
-            const SizedBox(height: 14),
-            ScreenIntro(
-              title: owner
-                  ? 'Buat Akun Pemilik Usaha'
-                  : 'Buat Akun Karyawan',
-              description: owner
-                  ? 'Mulai kelola tim kerjamu dengan lebih praktis.'
-                  : 'Buat akun untuk terhubung dengan tempat kerjamu.',
-            ),
-            Form(
-              key: _formKey,
-              child: Column(
-                children: [
-                  GawenTextField(
-                    controller: _nameController,
-                    label: 'Nama lengkap',
-                    hint: 'Masukkan nama lengkap',
-                    icon: Icons.person_outline,
-                    textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.next,
-                    maxLength: 120,
-                    validator: (value) {
-                      final name = value?.trim() ?? '';
-                      if (name.isEmpty) return 'Nama wajib diisi.';
-                      if (name.length > 120) {
-                        return 'Maksimal 120 karakter.';
-                      }
-                      return null;
-                    },
-                  ),
-                  if (owner)
-                    GawenTextField(
-                      controller: _organizationController,
-                      label: 'Nama usaha',
-                      hint: 'Masukkan nama usaha',
-                      icon: Icons.work_outline,
-                      textCapitalization: TextCapitalization.words,
-                      textInputAction: TextInputAction.next,
-                      validator: (value) {
-                        final organization = value?.trim() ?? '';
-                        if (organization.length < 2) {
-                          return 'Nama usaha minimal 2 karakter.';
-                        }
-                        if (organization.length > 120) {
-                          return 'Maksimal 120 karakter.';
-                        }
-                        return null;
-                      },
-                    ),
-                  GawenTextField(
-                    controller: _emailController,
-                    label: 'Email',
-                    hint: 'Masukkan email',
-                    icon: Icons.mail_outline,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    validator: validateAuthEmail,
-                  ),
-                  GawenTextField(
-                    controller: _passwordController,
-                    label: 'Password',
-                    hint: 'Masukkan password',
-                    icon: Icons.lock_outline,
-                    obscureText: true,
-                    textInputAction: TextInputAction.next,
-                    validator: PasswordValidator.validateNewPassword,
-                  ),
-                  GawenTextField(
-                    controller: _confirmationController,
-                    label: 'Konfirmasi Password',
-                    hint: 'Ulangi password',
-                    icon: Icons.lock_outline,
-                    obscureText: true,
-                    textInputAction: TextInputAction.done,
-                    validator: (value) =>
-                        PasswordValidator.validateConfirmation(
-                          confirmation: value,
-                          password: _passwordController.text,
-                        ),
-                  ),
-                
-                  const SizedBox(height: 20),
-                  SizedBox(
-                    width: double.infinity,
-                    child: GawenPrimaryButton(
-                      label: owner ? 'Buat Akun' : 'Daftar',
-                      onPressed: _submit,
-                      isLoading: loading,
-                    ),
-                  ),
-                ],
+  Widget _buildOwnerRegistration(BuildContext context) => Scaffold(
+    backgroundColor: AppColors.background,
+    body: SafeArea(
+      bottom: true,
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                key: const ValueKey('registration-header'),
+                height: 240,
+                child: _OwnerRegistrationHeader(
+                  onBack: () {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go(AppRoutes.welcome);
+                    }
+                  },
+                ),
               ),
-            ),
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 20),
-                child: Wrap(
-                  children: [
-                    const Text('Sudah punya akun? '),
-                    TextButton(
-                      onPressed: loading
-                          ? null
-                          : () => context.push(
-                              AppRoutes.login,
-                              extra: widget.invitationToken == null
-                                  ? null
-                                  : InvitationLoginIntent(
-                                      widget.invitationToken!,
-                                    ),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: (constraints.maxHeight - 240)
+                      .clamp(0.0, double.infinity)
+                      .toDouble(),
+                ),
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [AppColors.primary, AppColors.accent],
+                    ),
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(60),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 60, 20, 24),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AttendayTextField(
+                            key: const ValueKey('registration-name-field'),
+                            label: 'Nama Lengkap',
+                            hintText: 'Masukkan nama',
+                            helperText: 'Masukkan minimal 5 karakter',
+                            messageTextColor: AppColors.background,
+                            controller: _nameController,
+                            textCapitalization: TextCapitalization.words,
+                            textInputAction: TextInputAction.next,
+                            onSubmitted: (_) =>
+                                FocusScope.of(context).nextFocus(),
+                            validator: (value) {
+                              final name = value?.trim() ?? '';
+                              if (name.isEmpty) return 'Nama wajib diisi.';
+                              if (name.runes.length < 5) {
+                                return 'Nama minimal 5 karakter.';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: AppSpacing.space4),
+                          AttendayTextField(
+                            key: const ValueKey('registration-email-field'),
+                            label: 'Email',
+                            hintText: 'Masukkan alamat email',
+                            helperText: 'Contoh: nama@gmail.com',
+                            messageTextColor: AppColors.background,
+                            controller: _emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            onSubmitted: (_) =>
+                                FocusScope.of(context).nextFocus(),
+                            validator: validateAuthEmail,
+                          ),
+                          const SizedBox(height: AppSpacing.space4),
+                          AttendayTextField(
+                            key: const ValueKey('registration-password-field'),
+                            label: 'Password',
+                            hintText: 'Masukkan password',
+                            helperText: 'Masukkan minimal 8 karakter',
+                            messageTextColor: AppColors.background,
+                            controller: _passwordController,
+                            isPassword: true,
+                            textInputAction: TextInputAction.next,
+                            onSubmitted: (_) =>
+                                FocusScope.of(context).nextFocus(),
+                            validator: (value) {
+                              final password = value ?? '';
+                              if (password.isEmpty) {
+                                return 'Password wajib diisi.';
+                              }
+                              if (password.runes.length < 8) {
+                                return 'Password minimal 8 karakter.';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: AppSpacing.space4),
+                          AttendayTextField(
+                            key: const ValueKey(
+                              'registration-confirm-password-field',
                             ),
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: const Text(
-                        'Masuk',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                            label: 'Konfirmasi Password',
+                            hintText: 'Masukkan kembali password',
+                            helperText: 'Masukkan kembali password yang sama.',
+                            messageTextColor: AppColors.background,
+                            controller: _confirmationController,
+                            isPassword: true,
+                            textInputAction: TextInputAction.done,
+                            onSubmitted: (_) => _submitOwner(),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Masukkan kembali password.';
+                              }
+                              if (value != _passwordController.text) {
+                                return 'Password belum sama.';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: AppSpacing.space3),
+                          _RegistrationTerms(
+                            accepted: _termsAccepted,
+                            showError: _showTermsError,
+                            onChanged: (value) => setState(() {
+                              _termsAccepted = value;
+                              if (value) _showTermsError = false;
+                            }),
+                            onTermsOfServiceTap: widget.onTermsOfServiceTap,
+                            onPrivacyPolicyTap: widget.onPrivacyPolicyTap,
+                          ),
+                          const SizedBox(height: AppSpacing.space4),
+                          SizedBox(
+                            height: 50,
+                            child: AttendayButton(
+                              key: const ValueKey('registration-submit'),
+                              label: 'Buat Akun',
+                              onPressed: _submitOwner,
+                              fullWidth: true,
+                              height: 50,
+                              borderRadius: AppRadius.xl,
+                              backgroundColor: AppColors.background,
+                              foregroundColor: AppColors.primary,
+                            ),
+                          ),
+                          Center(
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                top: AppSpacing.space5,
+                              ),
+                              child: Wrap(
+                                alignment: WrapAlignment.center,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text(
+                                    'Sudah punya akun? ',
+                                    style: _registrationFooterStyle,
+                                  ),
+                                  TextButton(
+                                    key: const ValueKey('registration-login'),
+                                    onPressed: () =>
+                                        context.push(AppRoutes.login),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: AppColors.background,
+                                      padding: EdgeInsets.zero,
+                                      minimumSize: Size.zero,
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                      textStyle: _registrationFooterStyle
+                                          .copyWith(
+                                            fontWeight: FontWeight.w700,
+                                            decoration:
+                                                TextDecoration.underline,
+                                          ),
+                                    ),
+                                    child: const Text('Masuk'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => _buildOwnerRegistration(context);
+}
+
+const _registrationFooterStyle = TextStyle(
+  fontFamily: AppTypography.fontFamily,
+  fontSize: 14,
+  fontWeight: FontWeight.w400,
+  height: 20 / 14,
+  color: AppColors.background,
+);
+
+class _OwnerRegistrationHeader extends StatelessWidget {
+  const _OwnerRegistrationHeader({required this.onBack});
+
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      const SizedBox(height: 6),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Material(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(20),
+            child: Semantics(
+              label: 'Kembali',
+              button: true,
+              child: InkWell(
+                key: const ValueKey('registration-back'),
+                onTap: onBack,
+                borderRadius: BorderRadius.circular(double.infinity),
+                child: const SizedBox(
+                  width: 42,
+                  height: 42,
+                  child: Icon(
+                    Icons.arrow_back,
+                    size: 24,
+                    color: AppColors.darkPrimary,
+                  ),
                 ),
               ),
             ),
-          ],
+          ),
         ),
-      );
-    },
+      ),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Image.asset(
+            'assets/images/attenday_splash_logo.png',
+            width: MediaQuery.sizeOf(context).width * 0.62,
+            height: 36,
+            fit: BoxFit.contain,
+            semanticLabel: 'Logo Attenday',
+          ),
+        ],
+      ),
+      const SizedBox(height: 27),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: SizedBox(
+          width: double.infinity,
+          height: 32,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              'Build your workspace.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: AppTypography.fontFamily,
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                height: 32 / 24,
+                color: AppColors.black,
+              ),
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 8),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: SizedBox(
+          width: double.infinity,
+          height: 44,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              'Buat akun owner untuk mulai mengelola timmu bersama\nAttenday.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: AppTypography.fontFamily,
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                height: 22 / 14,
+                color: AppColors.black,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class _RegistrationTerms extends StatelessWidget {
+  const _RegistrationTerms({
+    required this.accepted,
+    required this.showError,
+    required this.onChanged,
+    required this.onTermsOfServiceTap,
+    required this.onPrivacyPolicyTap,
+  });
+
+  final bool accepted;
+  final bool showError;
+  final ValueChanged<bool> onChanged;
+  final VoidCallback? onTermsOfServiceTap;
+  final VoidCallback? onPrivacyPolicyTap;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SizedBox(
+            width: 24,
+            height: 24,
+            child: Checkbox(
+              key: const ValueKey('registration-terms'),
+              value: accepted,
+              onChanged: (value) => onChanged(value ?? false),
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: VisualDensity.compact,
+              side: const BorderSide(color: AppColors.background, width: 1.5),
+              fillColor: WidgetStateProperty.resolveWith(
+                (states) => states.contains(WidgetState.selected)
+                    ? AppColors.background
+                    : Colors.transparent,
+              ),
+              checkColor: AppColors.primary,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.space2),
+          Expanded(
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text('Saya menyetujui ', style: _registrationTermsStyle),
+                _LegalTextButton(
+                  label: 'Terms of Service',
+                  onPressed: onTermsOfServiceTap,
+                ),
+                Text(' dan ', style: _registrationTermsStyle),
+                _LegalTextButton(
+                  label: 'Privacy Policy',
+                  onPressed: onPrivacyPolicyTap,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      if (showError)
+        Padding(
+          padding: const EdgeInsets.only(left: 32, top: AppSpacing.space1),
+          child: Text(
+            'Persetujuan wajib diberikan.',
+            style: AppTypography.textFieldHelper.copyWith(
+              color: AppColors.background,
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+const _registrationTermsStyle = TextStyle(
+  fontFamily: AppTypography.fontFamily,
+  fontSize: 12,
+  fontWeight: FontWeight.w400,
+  height: 20 / 12,
+  color: AppColors.background,
+);
+
+class _LegalTextButton extends StatelessWidget {
+  const _LegalTextButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onPressed,
+    child: Text(
+      label,
+      style: _registrationTermsStyle.copyWith(
+        fontWeight: FontWeight.w700,
+        decoration: TextDecoration.underline,
+        decorationColor: AppColors.background,
+      ),
+    ),
   );
 }

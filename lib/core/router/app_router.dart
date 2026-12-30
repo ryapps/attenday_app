@@ -76,7 +76,6 @@ String? resolveAuthRedirect({
     AppRoutes.welcome,
     AppRoutes.login,
     AppRoutes.ownerRegistration,
-    AppRoutes.employeeRegistration,
     AppRoutes.invitation,
   };
   const ownerOnlyPaths = {
@@ -201,11 +200,15 @@ String? resolveAuthRedirect({
 
   if (publicPaths.contains(location) && location != AppRoutes.invitation) {
     if (location == AppRoutes.login && returnTo != null) {
-      if (returnTo == AppRoutes.join || returnTo == AppRoutes.requests) {
-        return returnTo;
-      }
-      if (returnTo == AppRoutes.home || returnTo == AppRoutes.pending) {
+      final safeReturnPath = safeAuthReturnPath(returnTo);
+      if (safeReturnPath == AppRoutes.home ||
+          safeReturnPath == AppRoutes.pending) {
         return _landingPath(auth);
+      }
+      if (safeReturnPath != null) {
+        return auth.membershipAccess == MembershipAccess.active
+            ? safeReturnPath
+            : _landingPath(auth);
       }
     }
     return _landingPath(auth);
@@ -299,22 +302,7 @@ GoRouter createAppRouter(
     GoRoute(
       path: AppRoutes.ownerRegistration,
       name: 'owner-registration',
-      builder: (context, state) => RegistrationPage(
-        isOwner: true,
-        invitationToken: state.extra is InvitationLoginIntent
-            ? (state.extra! as InvitationLoginIntent).token
-            : null,
-      ),
-    ),
-    GoRoute(
-      path: AppRoutes.employeeRegistration,
-      name: 'employee-registration',
-      builder: (context, state) => RegistrationPage(
-        isOwner: false,
-        invitationToken: state.extra is InvitationLoginIntent
-            ? (state.extra! as InvitationLoginIntent).token
-            : null,
-      ),
+      builder: (context, state) => const RegistrationPage(),
     ),
     GoRoute(
       path: AppRoutes.home,

@@ -24,6 +24,7 @@ class AttendayButton extends StatelessWidget {
     this.height,
     this.borderRadius = AppRadius.md,
     this.foregroundColor,
+    this.backgroundColor,
     this.borderColor,
   });
 
@@ -38,6 +39,7 @@ class AttendayButton extends StatelessWidget {
   final double? height;
   final double borderRadius;
   final Color? foregroundColor;
+  final Color? backgroundColor;
   final Color? borderColor;
 
   @override
@@ -64,7 +66,7 @@ class AttendayButton extends StatelessWidget {
 
     final buttonStyle = AppComponentThemes.buttonStyle(
       foreground: _foregroundColor,
-      background: _backgroundColor,
+      background: backgroundColor ?? _backgroundColor,
       borderColor:
           borderColor ??
           (variant == AttendayButtonVariant.outlined ? AppColors.border : null),

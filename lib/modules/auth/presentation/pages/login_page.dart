@@ -1,12 +1,17 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:math' as math;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:frontend/core/theme/app_theme.dart';
+import 'package:frontend/core/design_system/components/buttons/attenday_button.dart';
+import 'package:frontend/core/design_system/tokens/app_colors.dart';
+import 'package:frontend/core/design_system/tokens/app_radius.dart';
+import 'package:frontend/core/design_system/tokens/app_typography.dart';
+import 'package:frontend/core/router/route_names.dart';
+import 'package:frontend/core/widgets/gawen_widgets.dart';
 import 'package:frontend/modules/auth/presentation/validators/auth_form_validators.dart';
 import 'package:frontend/modules/auth/presentation/validators/password_validator.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/router/route_names.dart';
-import '../../../../core/widgets/gawen_widgets.dart';
 import '../bloc/auth_bloc.dart';
 import 'login_mode.dart';
 
@@ -30,6 +35,7 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _passwordFocusNode = FocusNode();
   late LoginMode _mode;
 
   @override
@@ -42,6 +48,7 @@ class _LoginPageState extends State<LoginPage> {
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 
@@ -50,12 +57,18 @@ class _LoginPageState extends State<LoginPage> {
     FocusScope.of(context).unfocus();
     context.read<AuthBloc>().add(
       LoginSubmitted(
-        email: _emailController.text,
+        email: _emailController.text.trim(),
         password: _passwordController.text,
         accountType: widget.invitationToken == null
             ? _mode
             : LoginMode.employee,
       ),
+    );
+  }
+
+  void _showForgotPasswordNotice() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Fitur lupa password belum tersedia.')),
     );
   }
 
@@ -87,215 +100,406 @@ class _LoginPageState extends State<LoginPage> {
     },
     builder: (context, state) {
       final loading = state.status == AuthStatus.loading;
-      return GawenPage(
-        appBar: GawenAppBar(
-          isLeadingEnabled: true,
-          leadingWidth: 60.0,
-          onBack: () => widget.invitationToken == null
-              ? context.go(AppRoutes.welcome)
-              : context.go(AppRoutes.invitation, extra: widget.invitationToken),
-        ),
-        safeArea: true,
-        scrollable: true,
-        padding: EdgeInsets.symmetric(horizontal: GawenSpacing.pageHorizontal),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 18),
-            if (widget.invitationToken == null) ...[
-              Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 3,
-                    vertical: 1.5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF1FAF5),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: GawenColors.primary.withValues(alpha: 0.12),
-                    ),
-                  ),
-                  child: SegmentedButton<LoginMode>(
-                    showSelectedIcon: false,
-                    style: ButtonStyle(
-                      backgroundColor: WidgetStateProperty.resolveWith<Color>((
-                        states,
-                      ) {
-                        if (states.contains(WidgetState.selected)) {
-                          return GawenColors.primary.withValues(alpha: 0.16);
-                        }
-                        return Colors.transparent;
-                      }),
-                      foregroundColor: WidgetStateProperty.resolveWith<Color>((
-                        states,
-                      ) {
-                        if (states.contains(WidgetState.selected)) {
-                          return GawenColors.primary;
-                        }
-                        return const Color(0xFF68756C);
-                      }),
-                      textStyle: WidgetStateProperty.resolveWith<TextStyle>((
-                        states,
-                      ) {
-                        return TextStyle(
-                          fontSize: 13,
-                          fontWeight: states.contains(WidgetState.selected)
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                        );
-                      }),
-                      padding: const WidgetStatePropertyAll(
-                        EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      ),
-                      shape: WidgetStatePropertyAll(
-                        RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      side: const WidgetStatePropertyAll(
-                        BorderSide(color: Colors.transparent),
-                      ),
-                      overlayColor: WidgetStatePropertyAll(
-                        GawenColors.primary.withValues(alpha: 0.08),
-                      ),
-                      animationDuration: const Duration(milliseconds: 250),
-                      visualDensity: VisualDensity.standard,
-                    ),
-                    segments: const [
-                      ButtonSegment<LoginMode>(
-                        value: LoginMode.owner,
-                        icon: Icon(Icons.storefront_outlined, size: 18),
-                        label: Text('Pemilik'),
-                      ),
-                      ButtonSegment<LoginMode>(
-                        value: LoginMode.employee,
-                        icon: Icon(Icons.badge_outlined, size: 18),
-                        label: Text('Karyawan'),
-                      ),
-                    ],
-                    selected: {_mode},
-                    onSelectionChanged: loading
-                        ? null
-                        : (selection) {
-                            setState(() => _mode = selection.first);
-                          },
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-            ],
-            ScreenIntro(
-              title: widget.invitationToken != null
-                  ? 'Masuk untuk menerima undangan'
-                  : _mode == LoginMode.owner
-                  ? 'Masuk sebagai Pemilik'
-                  : 'Masuk sebagai Karyawan',
-              description: widget.invitationToken != null
-                  ? 'Gunakan akun yang menerima undangan untuk melanjutkan.'
-                  : _mode == LoginMode.employee
-                  ? 'Jika akun belum terhubung ke perusahaan, kamu akan diarahkan untuk memasukkan kode bisnis.'
-                  : 'Akses usaha menggunakan akun pemilik yang terdaftar.',
-            ),
-            Form(
-              key: _formKey,
-              child: Column(
-                children: [
-                  GawenTextField(
-                    controller: _emailController,
-                    label: 'Email',
-                    hint: 'Masukkan email',
-                    icon: Icons.mail_outline,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    validator: validateAuthEmail,
-                  ),
-                  GawenTextField(
-                    controller: _passwordController,
-                    label: 'Password',
-                    hint: 'Masukkan password',
-                    icon: Icons.lock_outline,
-                    obscureText: true,
-                    textInputAction: TextInputAction.done,
-                    validator: (value) =>
-                        PasswordValidator.validateAuthPassword(password: value),
-                  ),
-
-                  SizedBox(height: 18),
-                  SizedBox(
-                    width: double.infinity,
-                    child: GawenPrimaryButton(
-                      label: 'Masuk',
-                      onPressed: _submit,
-                      isLoading: loading,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              width: double.infinity,
-              margin: const EdgeInsets.only(top: 18),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF1FAF5),
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.shield_outlined, color: Color(0xFF21865B)),
-                  SizedBox(width: 9),
-                  Expanded(
-                    child: Text(
-                      'Data akunmu dilindungi dan hanya digunakan untuk akses kerja.',
-                      style: TextStyle(
-                        color: Color(0xFF68756C),
-                        fontSize: 11,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 24),
-                child: Wrap(
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: SafeArea(
+          bottom: true,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final panelHeight = math.max(608.0, constraints.maxHeight - 268);
+              return SingleChildScrollView(
+                child: Column(
                   children: [
-                    const Text('Belum punya akun? '),
-                    TextButton(
-                      onPressed: loading
-                          ? null
-                          : () => context.push(
-                              widget.invitationToken == null
-                                  ? _mode == LoginMode.owner
-                                        ? AppRoutes.ownerRegistration
-                                        : AppRoutes.employeeRegistration
-                                  : AppRoutes.employeeRegistration,
-                              extra: widget.invitationToken == null
-                                  ? null
-                                  : InvitationLoginIntent(
-                                      widget.invitationToken!,
-                                    ),
+                    _LoginHeader(
+                      onBack: () => widget.invitationToken == null
+                          ? context.go(AppRoutes.welcome)
+                          : context.go(
+                              AppRoutes.invitation,
+                              extra: widget.invitationToken,
                             ),
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: const Text(
-                        'Daftar sekarang',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    SizedBox(
+                      height: panelHeight,
+                      child: _LoginPanel(
+                        formKey: _formKey,
+                        emailController: _emailController,
+                        passwordController: _passwordController,
+                        passwordFocusNode: _passwordFocusNode,
+                        loading: loading,
+                        onSubmit: _submit,
+                        onForgotPassword: _showForgotPasswordNotice,
+                        onSignUp: widget.invitationToken == null
+                            ? () => context.push(AppRoutes.ownerRegistration)
+                            : null,
                       ),
                     ),
                   ],
                 ),
-              ),
-            ),
-          ],
+              );
+            },
+          ),
         ),
       );
     },
   );
+}
+
+class _LoginHeader extends StatelessWidget {
+  const _LoginHeader({required this.onBack});
+
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 240,
+    width: double.infinity,
+    child: Column(
+      children: [
+        const SizedBox(height: 6),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Semantics(
+              label: 'Kembali',
+              button: true,
+              child: Material(
+                color: AppColors.primaryContainer,
+                borderRadius: BorderRadius.circular(20),
+                child: InkWell(
+                  key: const ValueKey('login-back'),
+                  onTap: onBack,
+                  borderRadius: BorderRadius.circular(double.infinity),
+                  child: const SizedBox(
+                    width: 42,
+                    height: 42,
+                    child: Icon(
+                      Icons.arrow_back,
+                      size: 24,
+                      color: AppColors.darkPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(
+              'assets/images/attenday_splash_logo.png',
+              width: MediaQuery.sizeOf(context).width * 0.62,
+              height: 36,
+              fit: BoxFit.contain,
+              semanticLabel: 'Logo Attenday',
+            ),
+          ],
+        ),
+        const SizedBox(height: 27),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: SizedBox(
+            width: double.infinity,
+            height: 32,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                'Good to see you again.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: AppTypography.fontFamily,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  height: 32 / 24,
+                  color: AppColors.black,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: SizedBox(
+            width: double.infinity,
+            height: 44,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                'Masuk ke akunmu untuk melanjutkan aktivitas di\nAttenday.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: AppTypography.fontFamily,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  height: 22 / 14,
+                  color: AppColors.black,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _LoginPanel extends StatelessWidget {
+  const _LoginPanel({
+    required this.formKey,
+    required this.emailController,
+    required this.passwordController,
+    required this.passwordFocusNode,
+    required this.loading,
+    required this.onSubmit,
+    required this.onForgotPassword,
+    this.onSignUp,
+  });
+
+  final GlobalKey<FormState> formKey;
+  final TextEditingController emailController;
+  final TextEditingController passwordController;
+  final FocusNode passwordFocusNode;
+  final bool loading;
+  final VoidCallback onSubmit;
+  final VoidCallback onForgotPassword;
+  final VoidCallback? onSignUp;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [AppColors.primary, AppColors.accent],
+      ),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(60)),
+    ),
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 60, 20, 32),
+      child: Form(
+        key: formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AttendayTextField(
+              key: const ValueKey('login-email-field'),
+              label: 'Email',
+              hintText: 'Masukkan alamat email',
+              helperText: 'Contoh: nama@gmail.com',
+              messageTextColor: AppColors.background,
+              controller: emailController,
+              keyboardType: TextInputType.emailAddress,
+
+              textInputAction: TextInputAction.next,
+              validator: validateAuthEmail,
+              onSubmitted: (_) => FocusScope.of(context).nextFocus(),
+            ),
+            const SizedBox(height: 10),
+            AttendayTextField(
+              key: const ValueKey('login-password-field'),
+              label: 'Password',
+              hintText: 'Masukkan password',
+              helperText: 'Masukkan minimal 8 karakter',
+              messageTextColor: AppColors.background,
+              controller: passwordController,
+              focusNode: passwordFocusNode,
+              textInputAction: TextInputAction.done,
+              isPassword: true,
+              onSubmitted: (_) => onSubmit(),
+              validator: (value) =>
+                  PasswordValidator.validateAuthPassword(password: value),
+            ),
+            const SizedBox(height: 5),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                key: const ValueKey('login-forgot-password'),
+                onPressed: loading ? null : onForgotPassword,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.background,
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(0, 20),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  textStyle: const TextStyle(
+                    fontFamily: AppTypography.fontFamily,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    height: 20 / 14,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+                child: const Text('Lupa password?'),
+              ),
+            ),
+            const SizedBox(height: 11),
+            SizedBox(
+              height: 50,
+              child: AttendayButton(
+                key: const ValueKey('login-submit'),
+                label: 'Login',
+                onPressed: onSubmit,
+                isLoading: loading,
+                enabled: !loading,
+                fullWidth: true,
+                height: 50,
+                borderRadius: AppRadius.xl,
+                foregroundColor: AppColors.primary,
+                backgroundColor: AppColors.background,
+              ),
+            ),
+            if (onSignUp != null) ...[
+              const SizedBox(height: 30),
+              _OwnerSignUpCard(onPressed: loading ? null : onSignUp),
+              const SizedBox(height: 32),
+            ],
+            const Center(
+              child: _LoginLegalLinks(key: ValueKey('login-legal-links')),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _OwnerSignUpCard extends StatelessWidget {
+  const _OwnerSignUpCard({required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(24),
+    child: Container(
+      height: 146,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            AppColors.primary,
+            AppColors.primaryContainer,
+            AppColors.background,
+          ],
+          stops: [0, 0.48, 1],
+        ),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 92,
+            height: 146,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: Image.asset(
+                'assets/images/owner_image.png',
+                width: 84,
+                height: 142,
+                fit: BoxFit.contain,
+                alignment: Alignment.bottomCenter,
+                semanticLabel: 'Pemilik usaha Attenday',
+              ),
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 10, 12, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(
+                    height: 20,
+                    child: Text(
+                      'Baru bergabung?',
+                      style: TextStyle(
+                        fontFamily: AppTypography.fontFamily,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        height: 20 / 16,
+                        color: AppColors.black,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  SizedBox(
+                    height: 40,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Buat akun untuk mulai mengelola bisnismu\n'
+                        'serta undang stafmu untuk bergabung',
+                        style: TextStyle(
+                          fontFamily: AppTypography.fontFamily,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                          height: 20 / 12,
+                          color: AppColors.black,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    key: const ValueKey('login-owner-signup'),
+                    onPressed: onPressed,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.darkPrimary,
+                      backgroundColor: Colors.transparent,
+                      minimumSize: const Size(0, 42),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 7,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                      textStyle: const TextStyle(
+                        fontFamily: AppTypography.fontFamily,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        height: 16 / 12,
+                      ),
+                      side: const BorderSide(color: AppColors.primary),
+                      shape: const StadiumBorder(),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    icon: const Icon(Icons.arrow_forward, size: 16),
+                    iconAlignment: IconAlignment.end,
+                    label: const Text('Daftar sebagai owner'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _LoginLegalLinks extends StatelessWidget {
+  const _LoginLegalLinks({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const style = TextStyle(
+      fontFamily: AppTypography.fontFamily,
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+      height: 20 / 12,
+      color: AppColors.background,
+      decoration: TextDecoration.underline,
+    );
+    return RichText(
+      text: const TextSpan(
+        children: [
+          TextSpan(text: 'Term of Service', style: style),
+          TextSpan(text: ' · ', style: style),
+          TextSpan(text: 'Privacy Policy', style: style),
+        ],
+      ),
+    );
+  }
 }
